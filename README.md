@@ -1,4 +1,4 @@
-# PR #536 — browser verification
+# PR #536 - browser verification
 
 Tested revision: `1dc675dc1d8d3b6a48179cd28250c6777e0f5ef7`. Unpatched control: `4a2f72c46934a660353b4b0ec28253d2a28f3375`.
 
