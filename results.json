@@ -1,0 +1,250 @@
+{
+  "browser": "151.0.7922.34",
+  "mode": "Chrome for Testing, new headless mode (desktop browser engine)",
+  "nativeMedia": true,
+  "microphone": "Chromium file-backed virtual microphone (48 kHz synthesized speech)",
+  "transcription": "Controlled HTTP fixture, not a live speech model",
+  "cases": [
+    {
+      "name": "switch-during-transcription-true",
+      "status": "passed",
+      "autoSend": true,
+      "baseline": false,
+      "audioContexts": [
+        {
+          "type": "created",
+          "id": "3d83df96-47d8-4596-955c-80eed4cf0c88"
+        }
+      ],
+      "uploads": [
+        {
+          "bytes": 41888,
+          "sampleRate": 16000,
+          "peak": 32767,
+          "aborted": true
+        }
+      ],
+      "submitted": [],
+      "video": "video/switch-during-transcription-true.webm",
+      "screenshot": "screenshots/switch-during-transcription-true.png"
+    },
+    {
+      "name": "same-chat-transcription-true",
+      "status": "passed",
+      "autoSend": true,
+      "baseline": false,
+      "audioContexts": [
+        {
+          "type": "created",
+          "id": "fad2f4b7-f9a6-4406-b77f-4abc95fa40d2"
+        }
+      ],
+      "uploads": [
+        {
+          "bytes": 39288,
+          "sampleRate": 16000,
+          "peak": 32767,
+          "aborted": false
+        }
+      ],
+      "submitted": [
+        {
+          "session": "a",
+          "content": "This voice message belongs to chat A."
+        }
+      ],
+      "video": "video/same-chat-transcription-true.webm",
+      "screenshot": "screenshots/same-chat-transcription-true.png"
+    },
+    {
+      "name": "switch-during-transcription-false",
+      "status": "passed",
+      "autoSend": false,
+      "baseline": false,
+      "audioContexts": [
+        {
+          "type": "created",
+          "id": "e19737a4-4298-47e0-90a5-cd9476fb1c70"
+        }
+      ],
+      "uploads": [
+        {
+          "bytes": 40960,
+          "sampleRate": 16000,
+          "peak": 32767,
+          "aborted": true
+        }
+      ],
+      "submitted": [],
+      "video": "video/switch-during-transcription-false.webm",
+      "screenshot": "screenshots/switch-during-transcription-false.png"
+    },
+    {
+      "name": "same-chat-transcription-false",
+      "status": "passed",
+      "autoSend": false,
+      "baseline": false,
+      "audioContexts": [
+        {
+          "type": "created",
+          "id": "a87e2ba4-5960-49ff-8570-5ffaeae2f1a6"
+        }
+      ],
+      "uploads": [
+        {
+          "bytes": 40030,
+          "sampleRate": 16000,
+          "peak": 32767,
+          "aborted": false
+        }
+      ],
+      "submitted": [],
+      "video": "video/same-chat-transcription-false.webm",
+      "screenshot": "screenshots/same-chat-transcription-false.png"
+    },
+    {
+      "name": "switch-during-recording",
+      "status": "passed",
+      "autoSend": false,
+      "baseline": false,
+      "audioContexts": [
+        {
+          "type": "created",
+          "id": "f79682cb-4531-4b10-ba7a-b1021c8d72e6"
+        },
+        {
+          "type": "created",
+          "id": "1bea9c66-c20c-4e92-bf9c-7f655c62928f"
+        }
+      ],
+      "uploads": [],
+      "submitted": [],
+      "video": "video/switch-during-recording.webm",
+      "screenshot": "screenshots/switch-during-recording.png"
+    },
+    {
+      "name": "history-switch-during-transcription",
+      "status": "passed",
+      "autoSend": false,
+      "baseline": false,
+      "audioContexts": [
+        {
+          "type": "created",
+          "id": "4192ae41-25a8-412f-8011-e5cc11322864"
+        }
+      ],
+      "uploads": [
+        {
+          "bytes": 41330,
+          "sampleRate": 16000,
+          "peak": 32767,
+          "aborted": true
+        }
+      ],
+      "submitted": [],
+      "video": "video/history-switch-during-transcription.webm",
+      "screenshot": "screenshots/history-switch-during-transcription.png"
+    },
+    {
+      "name": "return-to-origin-with-new-recording",
+      "status": "passed",
+      "autoSend": false,
+      "baseline": false,
+      "audioContexts": [
+        {
+          "type": "created",
+          "id": "18674eb7-d4d6-40be-8058-5e067f85dfc1"
+        },
+        {
+          "type": "created",
+          "id": "5f4f684e-a4c6-4258-83f4-9141912ebb2c"
+        },
+        {
+          "type": "created",
+          "id": "eb1b296b-f7a0-4ae6-8d41-dd562a180006"
+        }
+      ],
+      "uploads": [
+        {
+          "bytes": 44582,
+          "sampleRate": 16000,
+          "peak": 32767,
+          "aborted": true
+        },
+        {
+          "bytes": 48018,
+          "sampleRate": 16000,
+          "peak": 32767,
+          "aborted": false
+        }
+      ],
+      "submitted": [],
+      "video": "video/return-to-origin-with-new-recording.webm",
+      "screenshot": "screenshots/return-to-origin-with-new-recording.png"
+    },
+    {
+      "name": "delayed-native-microphone-return",
+      "status": "passed",
+      "autoSend": false,
+      "baseline": false,
+      "audioContexts": [],
+      "uploads": [],
+      "submitted": [],
+      "video": "video/delayed-native-microphone-return.webm",
+      "screenshot": "screenshots/delayed-native-microphone-return.png"
+    },
+    {
+      "name": "unpatched-negative-control-true",
+      "status": "passed",
+      "autoSend": true,
+      "baseline": true,
+      "audioContexts": [
+        {
+          "type": "created",
+          "id": "3bba1bac-ff8b-46f1-a19b-d7ad1f5e6cb3"
+        }
+      ],
+      "uploads": [
+        {
+          "bytes": 43560,
+          "sampleRate": 16000,
+          "peak": 32767,
+          "aborted": false
+        }
+      ],
+      "submitted": [
+        {
+          "session": "new-1",
+          "content": "This voice message belongs to chat A."
+        }
+      ],
+      "video": "video/unpatched-negative-control-true.webm",
+      "screenshot": "screenshots/unpatched-negative-control-true.png"
+    },
+    {
+      "name": "unpatched-negative-control-false",
+      "status": "passed",
+      "autoSend": false,
+      "baseline": true,
+      "audioContexts": [
+        {
+          "type": "created",
+          "id": "b3e5315a-3c5d-4380-b647-58da7cf32f6b"
+        }
+      ],
+      "uploads": [
+        {
+          "bytes": 42260,
+          "sampleRate": 16000,
+          "peak": 32767,
+          "aborted": false
+        }
+      ],
+      "submitted": [],
+      "video": "video/unpatched-negative-control-false.webm",
+      "screenshot": "screenshots/unpatched-negative-control-false.png"
+    }
+  ],
+  "tested_commit": "1dc675dc1d8d3b6a48179cd28250c6777e0f5ef7",
+  "baseline_commit": "4a2f72c46934a660353b4b0ec28253d2a28f3375"
+}
