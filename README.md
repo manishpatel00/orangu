@@ -1,62 +1,40 @@
-# PR #536 - browser verification
+# PR #536 — browser verification
 
-Tested revision: `1dc675dc1d8d3b6a48179cd28250c6777e0f5ef7`. Unpatched control: `4a2f72c46934a660353b4b0ec28253d2a28f3375`.
+**All eight PR scenarios passed in Chrome for Testing 151 on Linux (headless).**
+Two checks against unpatched main reproduced the original wrong-chat bug.
 
-**Result: eight PR scenarios passed; two unpatched controls reproduced #535.**
+Coverage includes auto-send on/off, normal transcription, switching chats or
+history during recording and transcription, starting a newer recording, and a
+microphone stream arriving after a chat switch. Late transcripts leave the new
+chat untouched, and cancelled recordings release the microphone stream.
 
-## Environment and scope
+The tests use the PR's console assets and native browser recording APIs, with a
+virtual microphone playing `speech.wav`. Uploads are checked for non-silent
+16 kHz mono WAV audio. Session and transcription responses are controlled test
+fixtures; a physical microphone, live Rust server and live speech-recognition
+model were not tested.
 
-- Chrome for Testing 151.0.7922.34 on Linux, new headless mode; Node 24.22.3.
-- Real browser `getUserMedia`, `AudioContext`, `AudioWorklet`, capture, resampling,
-  WAV upload and `AbortController` behavior. The recorder/worklet and console
-  assets are served from the tested checkout.
-- Chromium's file-backed virtual microphone plays `speech.wav` (synthesized
-  speech, 48 kHz mono). The HTTP fixture verifies non-silent, 16-bit mono WAV
-  uploads at 16 kHz.
-- Session and transcription HTTP responses are controlled fixtures. This checks
-  browser recording and the chat-switch race; a physical microphone, live Rust
-  server and speech-recognition model were not used. It is not an ASR accuracy test.
-- The delayed-permission case delays return of a **native** microphone stream;
-  the stream's tracks must be ended after switching. Other cases use the native
-  media functions without JavaScript microphone mocks.
+[Full results](results.json) · [Fixed flow recording](video/switch-during-transcription-true.webm)
+· [Original bug recording](video/unpatched-negative-control-true.webm)
 
-## Cases
+## Screenshots
 
-| Scenario | Result |
-| --- | --- |
-| New chat during pending transcription, auto-send on/off | No late submission or composer pollution; HTTP request cancelled |
-| Same-chat transcription, auto-send on/off | Expected message submission or draft |
-| New chat during recording | Previous capture cancelled; a new capture starts |
-| History switch during transcription | Destination draft unchanged |
-| Return to origin while starting a newer recording | Old capture cannot overwrite/reset the new one |
-| Native microphone stream resolves after switch | Stream stopped; destination stays clean |
-| Unpatched control, auto-send on | Original bug reproduced: transcript posted to `new-1` |
-| Unpatched control, auto-send off | Original bug reproduced: transcript enters the new composer |
+Recording in progress:
 
-[Machine-readable results](results.json) include WAV sizes, peaks, cancellation
-observations, submitted session IDs and raw WebAudio context-creation events.
+![Browser recording](screenshots/recording-preview.png)
 
-## Browser captures
+After switching chats, the new draft stays unchanged:
 
-[Recording and fixed chat-switch flow](video/switch-during-transcription-true.webm)
-· [Unpatched wrong-chat submission](video/unpatched-negative-control-true.webm)
+![New draft preserved](screenshots/switch-during-transcription-true.png)
 
-Actual browser recording:
+Without the fix, the transcript lands in the new chat:
 
-![Native browser recording](screenshots/recording-preview.png)
+![Original wrong-chat bug](screenshots/unpatched-negative-control-true.png)
 
-Fixed result — the destination draft is preserved:
+## Run it yourself
 
-![Destination draft remains unchanged](screenshots/switch-during-transcription-true.png)
-
-Unpatched control — the delayed transcript is sent in the new chat:
-
-![Unpatched wrong-chat result](screenshots/unpatched-negative-control-true.png)
-
-## Reproduce
-
-Check out the tested PR revision in a full clone of orangu, then in this evidence
-folder install Playwright and its full Chromium browser:
+Check out the tested PR revision in a full clone of orangu. From this evidence
+folder, run:
 
 ```sh
 npm install --no-save --no-package-lock playwright
@@ -64,7 +42,8 @@ npx playwright install chromium
 ORANGU_REPO=/absolute/path/to/orangu node browser-test.cjs
 ```
 
-The script binds its fixtures to loopback, uses fresh browser profiles and writes
-`run-output/`. The fixed baseline revision above keeps the negative controls
-reproducible even after the application changes. Dependencies and evidence belong
-in this separate branch, outside the application's PR code diff.
+Results go to `run-output/`. This evidence branch stays separate from the PR's
+application changes.
+
+- Tested PR: `1dc675dc1d8d3b6a48179cd28250c6777e0f5ef7`
+- Unpatched control: `4a2f72c46934a660353b4b0ec28253d2a28f3375`
