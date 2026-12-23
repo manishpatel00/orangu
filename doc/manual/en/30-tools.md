@@ -458,7 +458,7 @@ What the sandbox does not do:
 
 **Other commands that run on their own.** The hooks of a project agent file
 follow the policy, since the model could have written the file; those of your
-own agent files run as they are. The checkers run after edits
+own agent files run as they are. The checkers and language servers run after edits
 (`[orangu].diagnostics`) run in the sandbox with `sandbox`, and not at all
 where there is none. With `prompt` and `deny` they still run, and a checker
 such as `cargo check` runs the project's build scripts: set `diagnostics = off`
