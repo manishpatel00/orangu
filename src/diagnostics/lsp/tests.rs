@@ -28,6 +28,7 @@ async fn check(
         overrides,
         ROUND_BUDGET,
         &Discovery::default(),
+        &Default::default(),
     )
     .await
 }
@@ -802,6 +803,7 @@ while (message := read()) is not None:
         &overrides,
         Duration::from_millis(500),
         &Discovery::default(),
+        &Default::default(),
     )
     .await;
     assert!(first.errors.is_empty());

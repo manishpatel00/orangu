@@ -308,8 +308,13 @@ pub(super) async fn check(
     overrides: &BTreeMap<String, String>,
     budget: Duration,
     discovery: &Discovery,
+    shell: &crate::shell_policy::ShellPolicy,
 ) -> Report {
     let mut report = Report::default();
+    // A server may load code from the workspace, such as its TypeScript.
+    if super::admission(shell).is_none() {
+        return report;
+    }
     let Ok(root) = tokio::fs::canonicalize(workspace).await else {
         return report;
     };
@@ -400,7 +405,9 @@ pub(super) async fn check(
                 .map_err(|_| "language-server PATH is invalid")?;
                 command.env("PATH", safe_path);
             }
-            command.args(default_args).current_dir(&root);
+            command.args(default_args);
+            let command = super::confined(command.as_std(), &root, shell)
+                .ok_or("language server cannot run in the sandbox")?;
             probes += 1;
             probe(
                 command,
@@ -535,7 +542,8 @@ async fn session(
     send(
         output,
         json!({"id": 1, "method": "initialize", "params": {
-            "processId": std::process::id(), "rootUri": root,
+            // Not visible in the sandbox, where a server would exit over it.
+            "processId": null, "rootUri": root,
             "workspaceFolders": [{"uri": root, "name": "workspace"}],
             "initializationOptions": initialization,
             "capabilities": {

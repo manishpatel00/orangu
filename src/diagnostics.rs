@@ -135,6 +135,7 @@ impl Diagnostics {
                 &self.config.lsp_servers,
                 timeout,
                 &self.lsp_discovery,
+                shell,
             )
             .await;
             let found = report.errors;
@@ -275,6 +276,40 @@ enum Outcome {
     Unavailable,
 }
 
+/// How the checkers run under the policy; `None` when they must not.
+fn admission(shell: &crate::shell_policy::ShellPolicy) -> Option<crate::shell_policy::Admission> {
+    match shell.config().mode {
+        crate::config::ShellMode::Sandbox if shell.sandbox().is_err() => None,
+        crate::config::ShellMode::Sandbox => Some(crate::shell_policy::Admission::Sandboxed),
+        _ => Some(crate::shell_policy::Admission::Direct),
+    }
+}
+
+/// `checker` with its arguments and environment, run in `workspace` as the
+/// policy says; `None` when it must not run.
+fn confined(
+    checker: &std::process::Command,
+    workspace: &Path,
+    shell: &crate::shell_policy::ShellPolicy,
+) -> Option<tokio::process::Command> {
+    let mut command = shell
+        .command(
+            admission(shell)?,
+            checker.get_program(),
+            workspace,
+            workspace,
+        )
+        .ok()?;
+    command.args(checker.get_args());
+    for (name, value) in checker.get_envs() {
+        match value {
+            Some(value) => command.env(name, value),
+            None => command.env_remove(name),
+        };
+    }
+    Some(command)
+}
+
 async fn run(
     check: &Check,
     workspace: &Path,
@@ -311,21 +346,10 @@ async fn run(
             command
         }
     };
-    let checker = checker.as_std();
-    let admission = match shell.config().mode {
-        crate::config::ShellMode::Sandbox if shell.sandbox().is_err() => {
-            return Outcome::Unavailable;
-        }
-        crate::config::ShellMode::Sandbox => crate::shell_policy::Admission::Sandboxed,
-        _ => crate::shell_policy::Admission::Direct,
-    };
-    let Ok(mut command) = shell.command(admission, checker.get_program(), workspace, workspace)
-    else {
+    let Some(mut command) = confined(checker.as_std(), workspace, shell) else {
         return Outcome::Unavailable;
     };
     command
-        .args(checker.get_args())
-        .envs(checker.get_envs().filter_map(|(k, v)| Some((k, v?))))
         .stdin(std::process::Stdio::null())
         .stdout(std::process::Stdio::piped())
         .stderr(std::process::Stdio::piped())
@@ -752,6 +776,45 @@ mod tests {
         diagnostics.record("modify_file", &arguments);
         let second = diagnostics.check_edits(&shell).await.unwrap();
         assert!(second.contains("Unchanged"), "{second}");
+    }
+
+    #[cfg(unix)]
+    #[tokio::test]
+    async fn language_servers_do_not_escape_the_sandbox() {
+        use crate::config::{ShellConfig, ShellMode};
+        use std::os::unix::fs::PermissionsExt;
+        let workspace = tempfile::tempdir().unwrap();
+        let outside = tempfile::tempdir().unwrap();
+        let program = outside.path().join("server");
+        let marker = outside.path().join("marker");
+        std::fs::write(
+            &program,
+            format!("#!/bin/sh\necho x > '{}'\n", marker.display()),
+        )
+        .unwrap();
+        std::fs::set_permissions(&program, std::fs::Permissions::from_mode(0o755)).unwrap();
+        std::fs::write(workspace.path().join("demo.go"), "package demo\n").unwrap();
+        for (mode, escapes) in [(ShellMode::Sandbox, false), (ShellMode::Auto, true)] {
+            let config = DiagnosticsConfig {
+                lsp_servers: BTreeMap::from([(
+                    "go".into(),
+                    program.to_string_lossy().into_owned(),
+                )]),
+                ..DiagnosticsConfig::default()
+            };
+            let diagnostics = Diagnostics::new(config, workspace.path());
+            let shell = crate::shell_policy::ShellPolicy::new(
+                ShellConfig {
+                    mode,
+                    network: false,
+                },
+                None,
+            );
+            let edit = Map::from_iter([("path".into(), json!("demo.go"))]);
+            diagnostics.record("modify_file", &edit);
+            diagnostics.check_edits(&shell).await;
+            assert_eq!(marker.exists(), escapes, "{mode:?}");
+        }
     }
 
     #[cfg(unix)]
